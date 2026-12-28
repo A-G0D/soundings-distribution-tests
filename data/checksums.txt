@@ -1,0 +1,2 @@
+2b2de39a75ea6a6f104ef2ac3135e62b5612fa3c6a43f72fc58a44050607fc74  data/bean.csv
+356c72fcea54229c8d8f2aae945e8e429c5dff39df61bf9fd60f02c408deb511  data/raisin.csv
