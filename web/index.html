@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Soundings · Two-sample review</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="icon" href="data:," />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <div class="brand">
+          <svg viewBox="0 0 40 40" width="37" height="37" aria-hidden="true">
+            <rect width="40" height="40" rx="11" fill="#123f3b" />
+            <path
+              d="M5 24Q10 24 14 15T23 15T35 16 M5 30Q10 30 14 21T23 21T35 22"
+              stroke="#acf3d9"
+              stroke-width="2.6"
+              fill="none"
+            /></svg
+          >Soundings
+        </div>
+        <nav>
+          <button data-page="review" aria-current="page">Comparison</button
+          ><button data-page="bench">Benchmark</button
+          ><button data-page="saved">Saved reports</button>
+        </nav>
+        <span class="tag">Two-sample lab</span>
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="review">
+        <form id="controls" class="panel">
+          <label
+            >Dataset<select id="dataset">
+              <option value="raisin">Raisin</option>
+              <option value="bean">Dry Bean</option>
+              <option value="custom">CSV pair</option>
+            </select></label
+          >
+          <label class="demo"
+            >Comparison<select id="case">
+              <option value="real">Variety split</option>
+              <option value="null">Random split</option>
+              <option value="weak">Small offset</option>
+              <option value="strong">Large offset</option>
+              <option value="local" selected>Lower-area offset</option>
+              <option value="shuffle">Broken dependence</option>
+            </select></label
+          >
+          <label class="demo"
+            >Rows per side<select id="size">
+              <option>32</option>
+              <option selected>64</option>
+              <option>128</option>
+            </select></label
+          >
+          <label class="custom" hidden
+            >Reference CSV<input type="file" id="reference" accept=".csv"
+          /></label>
+          <label class="custom" hidden
+            >Incoming CSV<input type="file" id="incoming" accept=".csv"
+          /></label>
+          <label
+            >Seed<input
+              id="seed"
+              type="number"
+              value="42"
+              min="0"
+              max="2147483647"
+              required
+          /></label>
+          <button class="primary" id="run">
+            Run comparison <span>→</span>
+          </button>
+          <small class="custom" hidden
+            >Use non-sensitive data only. Two UTF-8 files with matching headers,
+            2–12 numeric columns and 16–256 independent rows each. The first
+            column defines the slices. Raw files stay out of saved
+            reports.</small
+          >
+        </form>
+        <div id="output" aria-live="polite"></div>
+      </section>
+      <section id="bench" hidden></section>
+      <section id="saved" hidden></section>
+      <p role="alert" id="error" hidden></p>
+    </main>
+    <footer class="wrap">Soundings <span>Local analysis · v1</span></footer>
+  </body>
+</html>
