@@ -5,8 +5,9 @@ import json
 import math
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+
 from detector import METHODS, compare, np, slices
-from samples import CASES, DATA, sample, dataset
+from samples import CASES, DATA, dataset, sample
 
 OUT = Path(__file__).parent / "evaluation.json"
 SEED = 194231
@@ -23,41 +24,42 @@ def wilson(hits, n):
     d = 1 + z * z / n
     c = (p + z * z / (2 * n)) / d
     r = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
-    return dict(
-        hits=int(hits),
-        total=n,
-        rate=round(p, 6),
-        lo=round(max(0, c - r), 6),
-        hi=round(min(1, c + r), 6),
-    )
+    return {
+        "hits": int(hits),
+        "total": n,
+        "rate": round(p, 6),
+        "lo": round(max(0, c - r), 6),
+        "hi": round(min(1, c + r), 6),
+    }
 
 
 def cell(task):
     name, case, n = task
-    cut = dataset(name)[2]
+    features, _, cut, _, _ = dataset(name)
+    extent = features[1:].index("Extent")
     results = []
+    eligible = localized = 0
     for i in range(TRIALS):
         rng = np.random.default_rng(
             [SEED, list(DATA).index(name), list(CASES).index(case), n, i]
         )
         a, b = sample(name, case, n, rng)
         _, p, adj, _ = compare(a, b, REPS, rng)
-        row = [*p, min(adj)]
+        results.append([*p, min(adj)])
         if case in ("local", "null"):
-            lower, upper = slices(a, b, cut, REPS, rng)
-            row.extend(
-                [lower.get("adjusted", [1] * 6)[4], float("adjusted" not in lower)]
-            )
-        results.append(row)
+            lower, _upper = slices(a, b, cut, REPS, rng)
+            if "adjusted" in lower:
+                eligible += 1
+                localized += int(lower["adjusted"][extent] <= 0.05)
     counts = (np.array(results) <= 0.05).sum(axis=0)
     return dict(
         dataset=name,
         case=case,
         n=n,
-        tests=[wilson(int(c), TRIALS) for c in counts[:4]],
+        tests=[wilson(int(c), TRIALS) for c in counts],
         **(
-            dict(lower_extent=wilson(int(counts[4]), TRIALS), eligible=int(counts[5]))
-            if len(counts) > 4
+            {"lower_extent": wilson(localized, TRIALS), "eligible": eligible}
+            if case in ("local", "null")
             else {}
         ),
     )
@@ -102,17 +104,17 @@ def evaluate(workers):
         >= 0.80,
         "budget": max(s["budgeted"][-1]["rate"] for s in seq.values()) <= 0.1,
     }
-    return dict(
-        seed=SEED,
-        reps=REPS,
-        numpy=np.__version__,
-        data={name: dataset(name)[4] for name in DATA},
-        methods=METHODS + ["Holm alarm"],
-        sizes=SIZES,
-        power=power,
-        sequential=seq,
-        checks=checks,
-    )
+    return {
+        "seed": SEED,
+        "reps": REPS,
+        "numpy": np.__version__,
+        "data": {name: dataset(name)[4] for name in DATA},
+        "methods": METHODS + ["Holm alarm"],
+        "sizes": SIZES,
+        "power": power,
+        "sequential": seq,
+        "checks": checks,
+    }
 
 
 if __name__ == "__main__":

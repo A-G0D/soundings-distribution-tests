@@ -98,7 +98,7 @@ def slices(a, b, cut, reps, rng):
         left = a[(a[:, 0] <= cut) == low, 1:]
         right = b[(b[:, 0] <= cut) == low, 1:]
         n, m = len(left), len(right)
-        row = dict(side="lower" if low else "upper", n=n, m=m)
+        row = {"side": "lower" if low else "upper", "n": n, "m": m}
         if min(n, m) >= 8:
             maxima, obs = ks(np.vstack((left, right)), labels(n, m, reps, rng), n)
             row.update(
@@ -118,9 +118,11 @@ def histogram(a, b, bins=20):
     edges = np.linspace(low, high, bins + 1)
     counts = np.histogram(pooled, bins=edges)[0]
     left = np.histogram(a, bins=edges)[0]
-    return dict(
-        edges=edges.tolist(), reference=left.tolist(), incoming=(counts - left).tolist()
-    )
+    return {
+        "edges": edges.tolist(),
+        "reference": left.tolist(),
+        "incoming": (counts - left).tolist(),
+    }
 
 
 def review(a, b, features, seed, cut=None, reps=1199):
@@ -133,13 +135,13 @@ def review(a, b, features, seed, cut=None, reps=1199):
         # Strict exceedance over the order statistic is equivalent to p <= .05.
         critical = np.sort(s)[-((reps + 1) // 20) - 1]
         methods.append(
-            dict(
-                name=name,
-                stat=float(s[0]),
-                critical=float(critical),
-                p=raw,
-                holm=float(corrected),
-            )
+            {
+                "name": name,
+                "stat": float(s[0]),
+                "critical": float(critical),
+                "p": raw,
+                "holm": float(corrected),
+            }
         )
     fields = []
     for k, name in enumerate(features):
@@ -154,15 +156,15 @@ def review(a, b, features, seed, cut=None, reps=1199):
                 **histogram(left, right),
             )
         )
-    return dict(
-        n=len(a),
-        m=len(b),
-        alarm=bool(min(adj) <= 0.05),
-        alpha=0.05,
-        reps=reps,
-        seed=seed,
-        methods=methods,
-        features=fields,
-        cut=cut,
-        slices=list(slices(a, b, cut, reps, rng)),
-    )
+    return {
+        "n": len(a),
+        "m": len(b),
+        "alarm": bool(min(adj) <= 0.05),
+        "alpha": 0.05,
+        "reps": reps,
+        "seed": seed,
+        "methods": methods,
+        "features": fields,
+        "cut": cut,
+        "slices": list(slices(a, b, cut, reps, rng)),
+    }

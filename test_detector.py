@@ -1,17 +1,18 @@
 import unittest
+
 from detector import (
-    np,
-    kernel,
-    standardized,
-    labels,
-    ks,
+    classifier,
     compare,
     holm,
-    review,
+    kernel,
+    ks,
+    labels,
+    np,
     rank_scores,
-    classifier,
+    review,
+    standardized,
 )
-from samples import sample, dataset, DATA
+from samples import DATA, dataset, sample
 
 
 class Inference(unittest.TestCase):
@@ -78,7 +79,7 @@ class Inference(unittest.TestCase):
 
     def test_splits_and_perturbation(self):
         for name in DATA:
-            _, x, cut, sd, digest = dataset(name)
+            _, x, cut, sd, _digest = dataset(name)
             self.assertEqual(x.shape, (2, 350, 7))
             self.assertEqual(len(np.unique(x.reshape(-1, 7), axis=0)), 700)
             a, b = sample(name, "null", 128, np.random.default_rng(42))

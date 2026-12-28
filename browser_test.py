@@ -3,9 +3,11 @@
 import json
 import os
 from pathlib import Path
-from threading import Thread
 from tempfile import TemporaryDirectory
-from playwright.sync_api import sync_playwright, expect
+from threading import Thread
+
+from playwright.sync_api import expect, sync_playwright
+
 from app import ROOT, server
 from reports import replay
 
@@ -70,7 +72,7 @@ def exercise(page, tmp):
     loc("#save").click()
     expect(loc("#save")).to_have_text("Saved")
     for width in [390, 768, 1280]:
-        page.set_viewport_size(dict(width=width, height=840))
+        page.set_viewport_size({"width": width, "height": 840})
         for key in ["bench", "saved", "review"]:
             loc(f'[data-page="{key}"]').click()
             loc(

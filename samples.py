@@ -2,6 +2,7 @@ import csv
 import hashlib
 from functools import lru_cache
 from pathlib import Path
+
 from detector import np
 
 ROOT = Path(__file__).parent

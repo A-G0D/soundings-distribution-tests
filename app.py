@@ -5,10 +5,11 @@ import hashlib
 import json
 import re
 import sqlite3
-from threading import BoundedSemaphore
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import BoundedSemaphore
+
 from reports import build, encode, replay
 
 ROOT = Path(__file__).parent
@@ -88,7 +89,7 @@ class Handler(BaseHTTPRequestHandler):
                     "SELECT id,title,created FROM reports ORDER BY rowid DESC"
                 )
                 return self.respond(
-                    200, [dict(id=i, title=t, created=c) for i, t, c in rows]
+                    200, [{"id": i, "title": t, "created": c} for i, t, c in rows]
                 )
         if re.fullmatch("/api/reports/[0-9a-f]{64}", self.path):
             with closing(connect(self.server.db)) as db:

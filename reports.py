@@ -5,6 +5,7 @@ import hashlib
 import io
 import json
 import re
+
 from detector import np, review
 from samples import CASES, DATA, dataset, sample
 
@@ -36,7 +37,7 @@ def table(raw):
         names = [s.strip() for s in next(rows, [])]
         if (
             not 2 <= len(names) <= 12
-            or len(set(s.casefold() for s in names)) != len(names)
+            or len({s.casefold() for s in names}) != len(names)
             or any(not re.fullmatch(r"[A-Za-z][ A-Za-z0-9_.-]{0,31}", s) for s in names)
         ):
             raise ValueError(

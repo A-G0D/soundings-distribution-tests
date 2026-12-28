@@ -1,13 +1,14 @@
-from http.client import HTTPConnection
 import json
-from pathlib import Path
 import tempfile
-from threading import Thread
 import unittest
+from http.client import HTTPConnection
+from pathlib import Path
+from threading import Thread
+
 from app import server
 from reports import build, encode, replay, table
 
-SPEC = dict(dataset="raisin", case="local", n=64, seed=42)
+SPEC = {"dataset": "raisin", "case": "local", "n": 64, "seed": 42}
 CSV = "Field,Score\r\n" + "\r\n".join(f"{i},{i**2}" for i in range(32))
 
 
@@ -30,7 +31,9 @@ class Reports(unittest.TestCase):
             with self.subTest(x=str(x)[:50]), self.assertRaises(ValueError):
                 table(x)
         with self.assertRaises(ValueError):
-            build(dict(reference=CSV, incoming=CSV.replace("Field", "Other"), seed=1))
+            build(
+                {"reference": CSV, "incoming": CSV.replace("Field", "Other"), "seed": 1}
+            )
 
     def test_replay(self):
         r = build(SPEC)
@@ -41,7 +44,7 @@ class Reports(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "input.csv"
             path.write_bytes(CSV.encode())
-            r = build(dict(reference=CSV, incoming=CSV, seed=1))
+            r = build({"reference": CSV, "incoming": CSV, "seed": 1})
             replay(r, path, path)
             self.assertNotIn(CSV, json.dumps(r))
 
