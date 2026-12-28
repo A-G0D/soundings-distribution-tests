@@ -54,6 +54,12 @@ class Inference(unittest.TestCase):
         b[rng.permutation(22)[11:]] = 0
         self.assertEqual(classifier(a, b, 39, np.random.default_rng(5))[0], 0)
 
+    def test_narrow_range(self):
+        a = np.ones((19, 2))
+        a[0, 0] = np.nextafter(1.0, 0.0)
+        r = review(a, a, ["A", "B"], 1)
+        self.assertEqual(sum(r["features"][0]["reference"]), 19)
+
     def test_constant_and_sparse(self):
         r = review(np.ones((22, 3)), np.ones((27, 3)), list("ABC"), 44)
         self.assertEqual([m["p"] for m in r["methods"]], [1, 1, 1])

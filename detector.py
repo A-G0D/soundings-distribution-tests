@@ -110,7 +110,13 @@ def slices(a, b, cut, reps, rng):
 
 
 def histogram(a, b, bins=20):
-    counts, edges = np.histogram(np.r_[a, b], bins=bins)
+    pooled = np.r_[a, b]
+    low, high = pooled.min(), pooled.max()
+    if low == high:
+        low, high = low - 0.5, high + 0.5
+    # Repeated edges are legitimate for adjacent floating-point values.
+    edges = np.linspace(low, high, bins + 1)
+    counts = np.histogram(pooled, bins=edges)[0]
     left = np.histogram(a, bins=edges)[0]
     return dict(
         edges=edges.tolist(), reference=left.tolist(), incoming=(counts - left).tolist()
